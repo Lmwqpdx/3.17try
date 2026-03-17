@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2518班 · 地理双色球抽奖（改版）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-width: 1000px;
+            min-height: 600px;
+            background: radial-gradient(circle at 20% 20%, #0a1f44, #030614);
+            font-family: 'Segoe UI', '华文楷体', cursive, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .lottery-container {
+            width: 1100px;
+            background: rgba(10, 30, 60, 0.65);
+            backdrop-filter: blur(8px);
+            border: 3px solid #ffd966;
+            border-radius: 70px 70px 40px 40px;
+            box-shadow: 0 30px 40px rgba(0,0,0,0.7), 0 0 0 4px #4a2e1e inset, 0 0 20px #f1c40f;
+            padding: 30px 30px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lottery-container::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            left: -10%;
+            width: 150%;
+            height: 150%;
+            background: radial-gradient(2px 2px at 20px 30px, #fff, rgba(0,0,0,0)),
+                        radial-gradient(2px 2px at 40px 70px, #ffd966, rgba(0,0,0,0)),
+                        radial-gradient(3px 3px at 120px 200px, #fff, rgba(0,0,0,0)),
+                        radial-gradient(2px 2px at 180px 350px, #ffb347, rgba(0,0,0,0)),
+                        radial-gradient(4px 4px at 300px 100px, #fff8e7, rgba(0,0,0,0));
+            background-repeat: repeat;
+            opacity: 0.25;
+            pointer-events: none;
+            animation: twinkle 5s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(1); }
+            100% { opacity: 0.5; transform: scale(1.02); }
+        }
+
+        .art-title {
+            text-align: center;
+            margin: 5px 0 30px 0;
+            position: relative;
+            z-index: 5;
+        }
+
+        .art-title h1 {
+            font-size: 64px;
+            font-weight: 900;
+            font-family: 'Impact', '黑体', 'Arial Black', sans-serif;
+            color: #f5e56b;
+            text-shadow: 0 2px 0 #b87c10, 
+                         0 4px 0 #8b5e0c,
+                         0 6px 0 #5e3e08,
+                         0 8px 0 #3f2a05,
+                         4px 8px 15px rgba(0,0,0,0.6),
+                         -2px -2px 10px #ffdd77;
+            letter-spacing: 6px;
+            transform: perspective(400px) rotateX(2deg);
+            background: linear-gradient(145deg, #ffe484, #ffb81c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-stroke: 2px #c99b2b;
+        }
+
+        .main-row {
+            display: flex;
+            gap: 30px;
+            justify-content: space-between;
+            align-items: flex-start;
+            z-index: 10;
+            position: relative;
+        }
+
+        .left-panel {
+            flex: 0 0 260px;
+            background: rgba(0, 8, 27, 0.7);
+            border-radius: 50px 20px 50px 20px;
+            border: 2px solid #f1c40f;
+            padding: 25px 15px;
+            box-shadow: 0 10px 20px #00000066, inset 0 0 40px #4a3f1e;
+            backdrop-filter: blur(4px);
+        }
+
+        .left-panel h2 {
+            color: #ffd966;
+            font-size: 32px;
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-family: '华文楷体', cursive;
+            border-bottom: 2px dashed #ffb81c;
+            padding-bottom: 12px;
+            text-shadow: 2px 2px 0 #3f2a05;
+        }
+
+        .number-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            justify-items: center;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .ball {
+            width: 90px;
+            height: 90px;
+            background: radial-gradient(circle at 30% 30%, #ececec, #a0a0a0);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+            color: #1e2b45;
+            box-shadow: 0 8px 0 #4a4a4a, 0 12px 18px black, 0 0 0 4px #f7d44a inset;
+            cursor: pointer;
+            transition: 0.15s ease-in-out;
+            border: 1px solid gold;
+            font-family: 'Impact', 'Arial Black';
+            text-shadow: 1px 1px 0 white;
+        }
+
+        .ball.selected {
+            background: radial-gradient(circle at 30% 30%, #ffe066, #e09d00);
+            box-shadow: 0 8px 0 #b56f00, 0 12px 25px gold, 0 0 0 5px #fff2b5 inset;
+            color: #2d1504;
+            transform: scale(1.02);
+            border: 2px solid white;
+        }
+
+        .ball:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 0 #b56f00, 0 15px 30px orange;
+        }
+
+        .reset-btn {
+            background: #3a2c1b;
+            border: 3px solid #f3b33d;
+            color: #ffd966;
+            font-size: 26px;
+            font-weight: bold;
+            padding: 12px 10px;
+            width: 100%;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #7f5417, 0 8px 18px black;
+            transition: 0.08s linear;
+            font-family: '华文楷体', cursive;
+            letter-spacing: 2px;
+        }
+
+        .reset-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #7f5417, 0 5px 12px black;
+        }
+
+        .right-panel {
+            flex: 1;
+            background: rgba(0, 5, 20, 0.6);
+            border-radius: 80px 20px 80px 20px;
+            border: 3px solid #f3b33d;
+            padding: 30px 20px;
+            box-shadow: 0 0 50px #ffae00a0, inset 0 0 40px #3e310b;
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .lottery-machine {
+            background: #1f2a3f;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            border: 8px solid #dbb05c;
+            box-shadow: 0 0 0 8px #7f5e2e, 0 30px 40px black, inset 0 -20px 30px #090909;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px 0 10px;
+            position: relative;
+            background: radial-gradient(circle at 30% 30%, #4a628a, #0f1b2f);
+        }
+
+        .big-number {
+            font-size: 150px;
+            font-weight: 900;
+            color: #ffd966;
+            text-shadow: 0 10px 0 #7f5100, 0 20px 30px black, 0 0 40px #ffbb33;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            background: rgba(0,0,0,0.2);
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid #ffcd7e;
+            transition: 0.08s;
+            transform: rotate(0deg);
+        }
+
+        .draw-area {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .draw-btn {
+            background: #d43030;
+            border: none;
+            color: white;
+            font-size: 48px;
+            font-weight: bold;
+            font-family: '黑体', 'Impact', sans-serif;
+            padding: 15px 50px;
+            border-radius: 80px;
+            box-shadow: 0 12px 0 #731212, 0 15px 30px black, 0 0 25px #ffae00;
+            letter-spacing: 6px;
+            cursor: pointer;
+            transition: 0.06s linear;
+            width: fit-content;
+            border: 2px solid #ffc107;
+        }
+
+        .draw-btn:active {
+            transform: translateY(10px);
+            box-shadow: 0 4px 0 #731212, 0 10px 20px black;
+        }
+
+        .draw-btn:disabled {
+            opacity: 0.5;
+            transform: translateY(5px);
+            box-shadow: 0 7px 0 #731212;
+            cursor: not-allowed;
+        }
+
+        .result-message {
+            font-size: 36px;
+            font-weight: bold;
+            background: #1f1a0e;
+            padding: 15px 30px;
+            border-radius: 60px;
+            border: 3px solid #f1c40f;
+            color: #ffe065;
+            text-shadow: 2px 2px 0 #976c00;
+            min-height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: '华文楷体', cursive;
+            box-shadow: inset 0 0 15px #2f230b;
+            width: 100%;
+        }
+
+        .glow {
+            animation: pulse 0.2s 3;
+        }
+
+        @keyframes pulse {
+            0% { text-shadow: 0 0 10px gold; }
+            100% { text-shadow: 0 0 30px orange; }
+        }
+    </style>
+</head>
+<body>
+    <div class="lottery-container">
+        <div class="art-title">
+            <h1>2518班 · 地理课堂抽奖活动</h1>
+        </div>
+
+        <div class="main-row">
+            <div class="left-panel">
+                <h2>✨ 已分配号码 ✨</h2>
+                <div class="number-grid" id="numberGrid"></div>
+                <button class="reset-btn" id="resetAssignBtn">🗺️ 重置分配</button>
+                <p style="color:#cdb27b; text-align:center; margin-top:16px; font-size:18px;">(点击号码标记学生认领)</p>
+            </div>
+
+            <div class="right-panel">
+                <div class="lottery-machine">
+                    <div class="big-number" id="rollingNumber">?</div>
+                </div>
+                <div class="draw-area">
+                    <button class="draw-btn" id="drawBtn">🔴 开 奖 🔴</button>
+                    <div class="result-message" id="resultMsg">等待开奖...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const totalNumbers = 10;
+            const numberGrid = document.getElementById('numberGrid');
+            const resetBtn = document.getElementById('resetAssignBtn');
+            const drawBtn = document.getElementById('drawBtn');
+            const rollingNumberDiv = document.getElementById('rollingNumber');
+            const resultMsgDiv = document.getElementById('resultMsg');
+
+            let ballElements = [];
+            let audioCtx = null;
+            let isRolling = false;
+            let rollingInterval = null;      // 用于抽奖数字变化
+            let tensionInterval = null;       // 用于紧张音效
+            let rollingTimeout = null;
+
+            // 初始化左侧号码
+            function initLeftNumbers() {
+                numberGrid.innerHTML = '';
+                ballElements = [];
+                for (let i = 1; i <= totalNumbers; i++) {
+                    const ball = document.createElement('div');
+                    ball.className = 'ball';
+                    ball.textContent = i;
+                    ball.dataset.number = i;
+                    ball.addEventListener('click', function(e) {
+                        if (isRolling) return;   // 开奖中禁止修改
+                        this.classList.toggle('selected');
+                    });
+                    numberGrid.appendChild(ball);
+                    ballElements.push(ball);
+                }
+            }
+            initLeftNumbers();
+
+            // 重置分配
+            resetBtn.addEventListener('click', function() {
+                if (isRolling) return;
+                ballElements.forEach(ball => ball.classList.remove('selected'));
+                resultMsgDiv.textContent = '已重置号码分配';
+            });
+
+            // 音频上下文初始化
+            function initAudioContext() {
+                if (audioCtx) return;
+                try {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    console.warn('Web Audio API 不支持，将静音');
+                }
+            }
+
+            // 播放单个短音 (音量加大)
+            function playBeep(freq = 900, durationMs = 60, vol = 0.35) {
+                if (!audioCtx || audioCtx.state !== 'running') return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';            // 更刺耳的音色
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + durationMs / 1000);
+                osc.connect(gain).connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + durationMs / 1000);
+            }
+
+            // 中奖音 (增大音量)
+            function playWinSound() {
+                if (!audioCtx || audioCtx.state !== 'running') return;
+                const now = audioCtx.currentTime;
+                // 主音
+                const osc1 = audioCtx.createOscillator();
+                const gain1 = audioCtx.createGain();
+                osc1.type = 'triangle';
+                osc1.frequency.value = 320;
+                gain1.gain.setValueAtTime(0.45, now);
+                gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+                osc1.connect(gain1).connect(audioCtx.destination);
+                osc1.start(now);
+                osc1.stop(now + 0.7);
+
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.value = 680;
+                gain2.gain.setValueAtTime(0.25, now + 0.05);
+                gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                osc2.connect(gain2).connect(audioCtx.destination);
+                osc2.start(now + 0.05);
+                osc2.stop(now + 0.6);
+            }
+
+            // 停止所有音效和定时器
+            function stopAllEffects() {
+                if (tensionInterval) {
+                    clearInterval(tensionInterval);
+                    tensionInterval = null;
+                }
+                if (rollingInterval) {
+                    clearInterval(rollingInterval);
+                    rollingInterval = null;
+                }
+                if (rollingTimeout) {
+                    clearTimeout(rollingTimeout);
+                    rollingTimeout = null;
+                }
+                isRolling = false;
+                drawBtn.disabled = false;
+            }
+
+            // 获取所有已选中的号码
+            function getSelectedNumbers() {
+                return ballElements
+                    .filter(ball => ball.classList.contains('selected'))
+                    .map(ball => parseInt(ball.dataset.number, 10));
+            }
+
+            // 开始抽奖
+            function startDraw() {
+                if (isRolling) return;
+
+                // 获取选中号码
+                const selected = getSelectedNumbers();
+                if (selected.length === 0) {
+                    // 没有任何号码参与抽奖
+                    resultMsgDiv.textContent = '⚠️ 请先点击号码分配给学生 ⚠️';
+                    rollingNumberDiv.textContent = '?';
+                    // 可以闪一下提示
+                    return;
+                }
+
+                // 停止之前残留
+                stopAllEffects();
+
+                // 激活音频
+                initAudioContext();
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().then(() => performRoll(selected));
+                } else {
+                    performRoll(selected);
+                }
+            }
+
+            // 执行抽奖滚动 (selected: 选中的号码数组)
+            function performRoll(selected) {
+                isRolling = true;
+                drawBtn.disabled = true;
+                resultMsgDiv.textContent = '⚡ 紧张摇奖中... ⚡';
+
+                // 从选中号码中随机抽取最终中奖号码
+                const finalNumber = selected[Math.floor(Math.random() * selected.length)];
+
+                // 启动紧张音效 (高频脉冲，逐渐加速)
+                let tensionFreq = 700;
+                let tensionStep = 0;
+                tensionInterval = setInterval(() => {
+                    if (!isRolling) return;
+                    // 频率越来越高，音量保持0.4
+                    tensionFreq = 700 + (tensionStep * 30);
+                    playBeep(tensionFreq, 55, 0.4);
+                    tensionStep++;
+                    if (tensionStep > 40) tensionStep = 30; // 限制最高频率
+                }, 70); // 初始约70ms
+
+                // 数字滚动动画 (减速)
+                let currentStep = 0;
+                const MAX_STEPS = 28;
+
+                function step() {
+                    if (!isRolling) return;
+
+                    let showNumber;
+                    if (currentStep < MAX_STEPS - 2) {
+                        // 随机显示1-10 (包括未选中号码也没关系，制造紧张)
+                        showNumber = Math.floor(Math.random() * 10) + 1;
+                    } else if (currentStep === MAX_STEPS - 2) {
+                        // 倒数第二步，显示与最终接近但不同的数
+                        showNumber = (finalNumber + 3 > 10) ? finalNumber - 2 : finalNumber + 3;
+                    } else if (currentStep === MAX_STEPS - 1) {
+                        showNumber = (finalNumber - 2 < 1) ? finalNumber + 1 : finalNumber - 2;
+                    } else {
+                        showNumber = finalNumber;
+                    }
+
+                    rollingNumberDiv.textContent = showNumber;
+                    rollingNumberDiv.classList.add('glow');
+                    setTimeout(() => rollingNumberDiv.classList.remove('glow'), 150);
+
+                    currentStep++;
+                    if (currentStep < MAX_STEPS) {
+                        let nextInterval = Math.min(250, 60 + currentStep * 7);
+                        rollingTimeout = setTimeout(step, nextInterval);
+                    } else {
+                        // 动画结束
+                        finishDraw(finalNumber, selected);
+                    }
+                }
+
+                rollingTimeout = setTimeout(step, 60);
+            }
+
+            function finishDraw(finalNumber, selected) {
+                // 停止紧张音效
+                if (tensionInterval) {
+                    clearInterval(tensionInterval);
+                    tensionInterval = null;
+                }
+
+                // 显示最终号码
+                rollingNumberDiv.textContent = finalNumber;
+                rollingNumberDiv.classList.add('glow');
+                setTimeout(() => rollingNumberDiv.classList.remove('glow'), 300);
+
+                // 播放中奖音
+                playWinSound();
+
+                // 检查中奖号码是否确实在选中列表中 (肯定在，因为finalNumber从selected取的)
+                // 但为了显示信息
+                resultMsgDiv.textContent = `🎉 恭喜 ${finalNumber} 号同学中奖！ 🎉`;
+
+                // 高亮对应左侧号码 (红色闪烁)
+                ballElements.forEach(ball => {
+                    ball.style.transition = 'all 0.1s';
+                    if (parseInt(ball.dataset.number, 10) === finalNumber) {
+                        ball.style.boxShadow = '0 0 0 5px #ff4444, 0 8px 0 #4a4a4a, 0 12px 18px black';
+                        setTimeout(() => {
+                            ball.style.boxShadow = ball.classList.contains('selected') ?
+                                '0 8px 0 #b56f00, 0 12px 25px gold, 0 0 0 5px #fff2b5 inset' :
+                                '0 8px 0 #4a4a4a, 0 12px 18px black, 0 0 0 4px #f7d44a inset';
+                        }, 800);
+                    }
+                });
+
+                isRolling = false;
+                drawBtn.disabled = false;
+            }
+
+            // 绑定开奖按钮
+            drawBtn.addEventListener('click', startDraw);
+
+            // 加载时创建音频上下文（暂挂起）
+            window.addEventListener('load', () => {
+                initAudioContext();
+            });
+        })();
+    </script>
+</body>
+</html>
